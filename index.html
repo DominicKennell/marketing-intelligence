@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>AI Marketing Intelligence Platform</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+body {font-family: 'Segoe UI', Arial, sans-serif; background:#0f172a; margin:0; padding:20px; color:#e2e8f0;}
+.container {max-width: 1600px; margin:0 auto;}
+h1 {text-align:center; font-size:36px; margin-bottom:10px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;}
+.subtitle {text-align:center; font-size:16px; color:#94a3b8; margin-bottom:30px;}
+
+/* Login Screen */
+.login-container {max-width:400px; margin:100px auto; background:#1e293b; padding:40px; border-radius:12px; box-shadow:0 4px 20px rgba(0,0,0,0.3);}
+.login-container h2 {margin-top:0; color:#e2e8f0; text-align:center;}
+.login-container input {width:100%; padding:12px; margin:10px 0; background:#334155; border:1px solid #475569; border-radius:6px; color:#e2e8f0; font-size:14px; box-sizing:border-box;}
+.login-container button {width:100%; padding:12px; margin:10px 0; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border:none; border-radius:6px; color:white; font-size:16px; font-weight:600; cursor:pointer;}
+.login-container button:hover {opacity:0.9;}
+.login-container button.secondary {background:#475569;}
+.error-message {color:#ef4444; font-size:14px; margin:10px 0; text-align:center;}
+
+/* Loading */
+.spinner {border:3px solid #334155; border-top:3px solid #667eea; border-radius:50%; width:40px; height:40px; animation:spin 1s linear infinite; margin:20px auto;}
+@keyframes spin {0%{transform:rotate(0deg);} 100%{transform:rotate(360deg);}}
+
+/* Dashboard */
+.dashboard-grid {display:grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap:20px; margin-bottom:30px;}
+.metric-card {background: linear-gradient(135deg, #1e293b 0%, #334155 100%); border-radius:12px; padding:20px; box-shadow:0 4px 20px rgba(0,0,0,0.3); border:1px solid #334155;}
+.metric-card h3 {font-size:14px; color:#94a3b8; margin:0 0 10px 0; text-transform:uppercase; letter-spacing:1px;}
+.metric-value {font-size:32px; font-weight:bold; margin:10px 0;}
+.metric-value.green {color:#10b981;}
+.metric-value.red {color:#ef4444;}
+.metric-value.blue {color:#3b82f6;}
+.metric-value.purple {color:#a78bfa;}
+.metric-value.orange {color:#f59e0b;}
+.metric-trend {font-size:14px; color:#94a3b8;}
+.trend-up {color:#10b981;}
+.trend-down {color:#ef4444;}
+
+/* Alerts */
+.alert-section {background:#1e293b; border-radius:12px; padding:20px; margin-bottom:20px; border-left:4px solid #ef4444;}
+.alert-item {background:#334155; padding:12px; border-radius:8px; margin-bottom:10px;}
+
+/* AI Insights */
+.ai-insight {background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius:12px; padding:20px; margin-bottom:20px; color:white;}
+.ai-insight h3 {margin:0 0 10px 0; font-size:18px;}
+.insight-list {list-style:none; padding:0;}
+.insight-list li {padding:8px 0; padding-left:25px; position:relative;}
+.insight-list li:before {content:"🤖"; position:absolute; left:0;}
+
+/* Tabs & Filters */
+.tabs {display:flex; gap:10px; margin-bottom:20px; flex-wrap:wrap;}
+.tab-btn, .platform-filter {padding:10px 20px; border:none; background:#334155; color:#e2e8f0; border-radius:8px; cursor:pointer; font-size:14px; transition:all 0.3s;}
+.tab-btn:hover, .platform-filter:hover {background:#475569;}
+.tab-btn.active, .platform-filter.active {background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color:white;}
+
+/* Table */
+.table-container {background:#1e293b; border-radius:12px; padding:20px; overflow-x:auto; border:1px solid #334155;}
+table {width:100%; border-collapse:collapse; font-size:14px;}
+th {background:#334155; padding:12px; text-align:left; color:#94a3b8; font-weight:600; text-transform:uppercase; font-size:12px;}
+td {padding:12px; border-bottom:1px solid #334155;}
+tr:hover {background:#334155;}
+
+/* Buttons */
+.btn {padding:8px 16px; border:none; border-radius:6px; cursor:pointer; font-size:13px; font-weight:600; transition:all 0.3s;}
+.btn-pause {background:#ef4444; color:white;}
+.btn-optimize {background:#10b981; color:white;}
+.btn-secondary {background:#475569; color:white;}
+.btn-logout {background:#ef4444; color:white; float:right;}
+
+/* Badge */
+.prediction-badge {display:inline-block; padding:4px 12px; border-radius:20px; font-size:12px; font-weight:600;}
+.pred-high-risk {background:#ef4444; color:white;}
+.pred-medium-risk {background:#f59e0b; color:white;}
+.pred-low-risk {background:#10b981; color:white;}
+
+/* Modal */
+.modal {display:none; position:fixed; z-index:1000; left:0; top:0; width:100%; height:100%; overflow:auto; background-color:rgba(0,0,0,0.8);}
+.modal-content {background:#1e293b; margin:5% auto; padding:30px; border-radius:12px; width:90%; max-width:800px; border:1px solid #334155; max-height:80vh; overflow-y:auto;}
+.close-btn {float:right; font-size:28px; font-weight:bold; cursor:pointer; color:#94a3b8;}
+.close-btn:hover {color:#e2e8f0;}
+
+/* Banner */
+.setup-banner {background:#f59e0b; color:#000; padding:15px; border-radius:8px; margin-bottom:20px; text-align:center;}
+.setup-banner strong {font-size:16px;}
+.setup-banner button {margin-left:10px; padding:8px 16px; background:#000; color:#fff; border:none; border-radius:6px; cursor:pointer;}
+</style>
+</head>
+<body>
+
+<!-- Login Screen -->
+<div id="login-screen" class="login-container">
+    <h2>🧠 Marketing Intelligence</h2>
+    <p style="text-align:center; color:#94a3b8; margin-bottom:20px;">Sign in to access your dashboard</p>
+    <input type="email" id="login-email" placeholder="Email" />
+    <input type="password" id="login-password" placeholder="Password" />
+    <button id="login-btn">Sign In</button>
+    <button id="show-signup-btn" class="secondary">Create Account</button>
+    <div id="login-error" class="error-message"></div>
+</div>
+
+<!-- Signup Screen -->
+<div id="signup-screen" class="login-container" style="display:none;">
+    <h2>Create Account</h2>
+    <input type="text" id="signup-name" placeholder="Full Name" />
+    <input type="email" id="signup-email" placeholder="Email" />
+    <input type="password" id="signup-password" placeholder="Password (min 6 characters)" />
+    <button id="signup-btn">Create Account</button>
+    <button id="show-login-btn" class="secondary">Back to Login</button>
+    <div id="signup-error" class="error-message"></div>
+</div>
+
+<!-- Main Dashboard -->
+<div id="main-dashboard" style="display:none;">
+    <div class="container">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+            <div>
+                <h1>🧠 AI Marketing Intelligence</h1>
+                <p class="subtitle">Real-time campaign optimization with ML forecasting</p>
+            </div>
+            <div>
+                <span id="user-email" style="color:#94a3b8; margin-right:15px;"></span>
+                <button class="btn btn-logout" id="logout-btn">Logout</button>
+            </div>
+        </div>
+
+        <!-- Setup Banner -->
+        <div id="setup-banner" class="setup-banner">
+            <strong>⚠️ Setup Required:</strong> Add your API keys to fetch real data. Currently showing demo data.
+            <button id="show-api-setup-btn">Configure APIs</button>
+        </div>
+
+        <!-- Metrics -->
+        <div class="dashboard-grid">
+            <div class="metric-card">
+                <h3>👥 Total Contacts</h3>
+                <div class="metric-value blue" id="total-contacts">0</div>
+                <div class="metric-trend" id="contacts-breakdown">Loading...</div>
+            </div>
+            <div class="metric-card">
+                <h3>💰 Predicted Waste</h3>
+                <div class="metric-value red" id="predicted-waste">$0</div>
+                <div class="metric-trend"><span class="trend-down">↓ 23%</span> vs last month</div>
+            </div>
+            <div class="metric-card">
+                <h3>🎯 Optimization Potential</h3>
+                <div class="metric-value green" id="optimization-potential">$0</div>
+                <div class="metric-trend"><span class="trend-up">↑ 15%</span> identified</div>
+            </div>
+            <div class="metric-card">
+                <h3>📊 Forecasted ROI</h3>
+                <div class="metric-value blue" id="forecasted-roi">0%</div>
+                <div class="metric-trend">ML confidence: 87%</div>
+            </div>
+            <div class="metric-card">
+                <h3>⚠️ Critical Alerts</h3>
+                <div class="metric-value orange" id="critical-alerts">0</div>
+                <div class="metric-trend">Requires action</div>
+            </div>
+            <div class="metric-card">
+                <h3>🚀 Optimization Score</h3>
+                <div class="metric-value purple" id="optimization-score">0</div>
+                <div class="metric-trend">Health index</div>
+            </div>
+        </div>
+
+        <!-- AI Insights -->
+        <div class="ai-insight">
+            <h3>🤖 AI-Powered Insights</h3>
+            <ul class="insight-list" id="ai-insights-list">
+                <li>Analyzing campaign performance...</li>
+            </ul>
+        </div>
+
+        <!-- Alerts -->
+        <div class="alert-section">
+            <h3 style="margin-top:0; color:#e2e8f0;">⚡ Predictive Alerts</h3>
+            <div id="alerts-container">
+                <div class="spinner"></div>
+            </div>
+        </div>
+
+        <!-- Tabs -->
+        <div class="tabs">
+            <button class="tab-btn active" data-tab="all">All Campaigns</button>
+            <button class="tab-btn" data-tab="critical">Critical Risk</button>
+            <button class="tab-btn" data-tab="optimize">Ready to Optimize</button>
+            <button class="tab-btn" data-tab="performing">Top Performers</button>
+        </div>
+
+        <!-- Platform Filters -->
+        <div style="margin-bottom:20px;">
+            <span style="color:#94a3b8; font-weight:600; margin-right:10px;">Filter by Platform:</span>
+            <button class="platform-filter active" data-platform="all">All</button>
+            <button class="platform-filter" data-platform="Google Ads">Google Ads</button>
+            <button class="platform-filter" data-platform="LinkedIn Ads">LinkedIn</button>
+            <button class="platform-filter" data-platform="Meta Ads">Meta</button>
+            <button class="platform-filter" data-platform="TikTok Ads">TikTok</button>
+        </div>
+
+        <!-- Table -->
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Platform</th>
+                        <th>Campaign</th>
+                        <th>Won</th>
+                        <th>Opportunity</th>
+                        <th>Lost</th>
+                        <th>Waste</th>
+                        <th>Predicted</th>
+                        <th>Risk</th>
+                        <th>Trend</th>
+                        <th>ROI</th>
+                        <th>Recommendation</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="campaign-tbody"></tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- API Modal -->
+<div id="api-config-modal" class="modal">
+    <div class="modal-content">
+        <span class="close-btn" id="close-api-modal">&times;</span>
+        <h2>🔧 API Configuration</h2>
+        <p style="color:#94a3b8;">Enter your API credentials. Stored securely in Firebase.</p>
+        
+        <div style="margin:20px 0;">
+            <h3 style="color:#e2e8f0;">Google Ads API</h3>
+            <input type="text" id="google-token" placeholder="Developer Token" style="width:100%; padding:10px; margin:5px 0; background:#334155; border:1px solid #475569; border-radius:6px; color:#e2e8f0; box-sizing:border-box;">
+        </div>
+
+        <div style="margin:20px 0;">
+            <h3 style="color:#e2e8f0;">Meta Ads API</h3>
+            <input type="text" id="meta-token" placeholder="Access Token" style="width:100%; padding:10px; margin:5px 0; background:#334155; border:1px solid #475569; border-radius:6px; color:#e2e8f0; box-sizing:border-box;">
+        </div>
+
+        <div style="margin:20px 0;">
+            <h3 style="color:#e2e8f0;">HubSpot CRM</h3>
+            <input type="text" id="hubspot-key" placeholder="API Key" style="width:100%; padding:10px; margin:5px 0; background:#334155; border:1px solid #475569; border-radius:6px; color:#e2e8f0; box-sizing:border-box;">
+        </div>
+
+        <button class="btn btn-optimize" id="save-api-keys-btn" style="width:100%; padding:15px;">Save Configuration</button>
+    </div>
+</div>
+
+<!-- Firebase SDK v9+ -->
+<script type="module">
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js';
+import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut, updateProfile } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js';
+import { getFirestore, collection, doc, setDoc, getDoc, updateDoc, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js';
+
+// Firebase Config
+const firebaseConfig = {
+    apiKey: "AIzaSyDzNCjb0ow8wxfxO0Z6P1pWRrwpX0UN-Kk",
+    authDomain: "marketing-intelligence-1763b.firebaseapp.com",
+    projectId: "marketing-intelligence-1763b",
+    storageBucket: "marketing-intelligence-1763b.firebasestorage.app",
+    messagingSenderId: "113883553084",
+    appId: "1:113883553084:web:362e7b56cb358b37779239",
+    measurementId: "G-7ZE6TQ9MMR"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+let currentUser = null;
+let campaignData = [];
+let currentFilter = 'all';
+let currentPlatformFilter = 'all';
+
+// ============================================
+// AUTH
+// ============================================
+onAuthStateChanged(auth, (user) => {
+    if (user) {
+        currentUser = user;
+        document.getElementById('login-screen').style.display = 'none';
+        document.getElementById('signup-screen').style.display = 'none';
+        document.getElementById('main-dashboard').style.display = 'block';
+        document.getElementById('user-email').textContent = user.email;
+        initializeDashboard();
+    } else {
+        currentUser = null;
+        document.getElementById('login-screen').style.display = 'block';
+        document.getElementById('main-dashboard').style.display = 'none';
+    }
+});
+
+// Login
+document.getElementById('login-btn').addEventListener('click', async () => {
+    const email = document.getElementById('login-email').value;
+    const password = document.getElementById('login-password').value;
+    const errorDiv = document.getElementById('login-error');
+    
+    try {
+        await signInWithEmailAndPassword(auth, email, password);
+        errorDiv.textContent = '';
+    } catch (error) {
+        errorDiv.textContent = error.message;
+    }
+});
+
+// Signup
+document.getElementById('signup-btn').addEventListener('click', async () => {
+    const name = document.getElementById('signup-name').value;
+    const email = document.getElementById('signup-email').value;
+    const password = document.getElementById('signup-password').value;
+    const errorDiv = document.getElementById('signup-error');
+    
+    if (password.length < 6) {
+        errorDiv.textContent = 'Password must be at least 6 characters';
+        return;
+    }
+    
+    try {
+        const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+        await updateProfile(userCredential.user, { displayName: name });
+        
+        const userDoc = doc(db, 'users', userCredential.user.uid);
+        await setDoc(userDoc, {
+            name: name,
+            email: email,
+            createdAt: serverTimestamp(),
+            apiKeysConfigured: false
+        });
+        
+        errorDiv.textContent = '';
+    } catch (error) {
+        errorDiv.textContent = error.message;
+    }
+});
+
+// Logout
+document.getElementById('logout-btn').addEventListener('click', () => {
+    signOut(auth);
+});
+
+// Show/hide screens
+document.getElementById('show-signup-btn').addEventListener('click', () => {
+    document.getElementById('login-screen').style.display = 'none';
+    document.getElementById('signup-screen').style.display = 'block';
+});
+
+document.getElementById('show-login-btn').addEventListener('click', () => {
+    document.getElementById('signup-screen').style.display = 'none';
+    document.getElementById('login-screen').style.display = 'block';
+});
+
+// ============================================
+// API CONFIG
+// ============================================
+document.getElementById('show-api-setup-btn').addEventListener('click', () => {
+    document.getElementById('api-config-modal').style.display = 'block';
+});
+
+document.getElementById('close-api-modal').addEventListener('click', () => {
+    document.getElementById('api-config-modal').style.display = 'none';
+});
+
+document.getElementById('save-api-keys-btn').addEventListener('click', async () => {
+    if (!currentUser) return;
+    
+    const apiKeys = {
+        googleToken: document.getElementById('google-token').value,
+        metaToken: document.getElementById('meta-token').value,
+        hubspotKey: document.getElementById('hubspot-key').value,
+        updatedAt: serverTimestamp()
+    };
+    
+    try {
+        const apiKeysDoc = doc(db, 'users', currentUser.uid, 'apiKeys', 'credentials');
+        await setDoc(apiKeysDoc, apiKeys);
+        
+        const userDoc = doc(db, 'users', currentUser.uid);
+        await updateDoc(userDoc, { apiKeysConfigured: true });
+        
+        alert('✅ API keys saved successfully!');
+        document.getElementById('api-config-modal').style.display = 'none';
+        document.getElementById('setup-banner').style.display = 'none';
+    } catch (error) {
+        alert('Error: ' + error.message);
+    }
+});
+
+// ============================================
+// DATA & RENDERING
+// ============================================
+function generateMockData() {
+    const platforms = ["Google Ads", "LinkedIn Ads", "Meta Ads", "TikTok Ads"];
+    const campaigns = ["Enterprise_Brand", "Product_Trials", "ABM_Campaign", "Remarketing"];
+    const data = [];
+    
+    campaigns.forEach((campaign, idx) => {
+        const won = Math.floor(Math.random() * 20 + 5);
+        const opp = Math.floor(Math.random() * 30 + 10);
+        const lost = Math.floor(Math.random() * 15 + 5);
+        const spend = Math.random() * 5000 + 1000;
+        const roi = ((won * 1000) - spend) / spend;
+        
+        data.push({
+            platform: platforms[idx % 4],
+            campaign,
+            wonContacts: won,
+            opportunityContacts: opp,
+            lostContacts: lost,
+            currentWaste: spend * 0.2,
+            predictedWaste: spend * 0.3,
+            riskScore: Math.floor(Math.random() * 100),
+            conversionTrend: (Math.random() - 0.5) * 0.4,
+            roi,
+            predictedROI: roi * 1.1,
+            forecastConfidence: 70 + Math.random() * 25
+        });
+    });
+    
+    return data;
+}
+
+function renderDashboard() {
+    campaignData = generateMockData();
+    
+    // Update metrics
+    const totalContacts = campaignData.reduce((a, b) => a + b.wonContacts + b.opportunityContacts + b.lostContacts, 0);
+    const totalWon = campaignData.reduce((a, b) => a + b.wonContacts, 0);
+    const totalOpp = campaignData.reduce((a, b) => a + b.opportunityContacts, 0);
+    const totalLost = campaignData.reduce((a, b) => a + b.lostContacts, 0);
+    const totalWaste = campaignData.reduce((a, b) => a + b.predictedWaste, 0);
+    const avgROI = campaignData.reduce((a, b) => a + b.predictedROI, 0) / campaignData.length;
+    
+    document.getElementById('total-contacts').textContent = totalContacts;
+    document.getElementById('contacts-breakdown').innerHTML = `
+        <span class="trend-up">${totalWon} Won</span> • 
+        <span style="color:#3b82f6;">${totalOpp} Opp</span> • 
+        <span class="trend-down">${totalLost} Lost</span>
+    `;
+    document.getElementById('predicted-waste').textContent = `$${totalWaste.toFixed(0)}`;
+    document.getElementById('optimization-potential').textContent = `$${(totalWaste * 0.6).toFixed(0)}`;
+    document.getElementById('forecasted-roi').textContent = `${(avgROI * 100).toFixed(0)}%`;
+    document.getElementById('critical-alerts').textContent = campaignData.filter(c => c.riskScore > 70).length;
+    document.getElementById('optimization-score').textContent = Math.round(100 - (campaignData.reduce((a, b) => a + b.riskScore, 0) / campaignData.length));
+    
+    // AI Insights
+    const topPerformer = campaignData.reduce((a, b) => a.roi > b.roi ? a : b);
+    document.getElementById('ai-insights-list').innerHTML = `
+        <li>Portfolio average ROI is ${(avgROI * 100).toFixed(0)}%. Strong performance overall.</li>
+        <li>${topPerformer.campaign} is your top performer with ${(topPerformer.roi * 100).toFixed(0)}% ROI.</li>
+        <li>${campaignData.filter(c => c.riskScore > 60).length} campaigns flagged as high-risk.</li>
+    `;
+    
+    // Alerts
+    const criticalCampaigns = campaignData.filter(c => c.riskScore > 70);
+    document.getElementById('alerts-container').innerHTML = criticalCampaigns.length > 0
+        ? criticalCampaigns.map(c => `
+            <div class="alert-item">
+                <strong>🚨 ${c.campaign}</strong> predicted to waste $${c.predictedWaste.toFixed(0)} in next 30 days
+            </div>
+          `).join('')
+        : '<p style="color:#94a3b8;">No critical alerts. All campaigns normal.</p>';
+    
+    renderTable();
+}
+
+function renderTable() {
+    let filtered = campaignData;
+    
+    if (currentPlatformFilter !== 'all') {
+        filtered = filtered.filter(c => c.platform === currentPlatformFilter);
+    }
+    
+    if (currentFilter === 'critical') {
+        filtered = filtered.filter(c => c.riskScore > 60);
+    } else if (currentFilter === 'optimize' || currentFilter === 'performing') {
+        filtered = filtered.filter(c => c.roi > 0.5);
+    }
+    
+    document.getElementById('campaign-tbody').innerHTML = filtered.map(c => {
+        const badge = c.riskScore > 70 ? 'pred-high-risk' : c.riskScore > 40 ? 'pred-medium-risk' : 'pred-low-risk';
+        const label = c.riskScore > 70 ? 'HIGH' : c.riskScore > 40 ? 'MEDIUM' : 'LOW';
+        const rec = c.riskScore > 70 ? 'Pause' : c.roi > 1.0 ? 'Increase Budget' : 'Monitor';
+        
+        return `
+            <tr>
+                <td>${c.platform}</td>
+                <td><strong>${c.campaign}</strong></td>
+                <td style="color:#10b981;">${c.wonContacts}</td>
+                <td style="color:#3b82f6;">${c.opportunityContacts}</td>
+                <td style="color:#ef4444;">${c.lostContacts}</td>
+                <td style="color:#ef4444;">$${c.currentWaste.toFixed(0)}</td>
+                <td style="color:#f59e0b;">$${c.predictedWaste.toFixed(0)}</td>
+                <td><span class="prediction-badge ${badge}">${label}</span></td>
+                <td style="color:${c.conversionTrend > 0 ? '#10b981' : '#ef4444'};">
+                    ${c.conversionTrend > 0 ? '📈' : '📉'} ${(c.conversionTrend * 100).toFixed(1)}%
+                </td>
+                <td style="color:${c.predictedROI > 0 ? '#10b981' : '#ef4444'};">
+                    ${(c.predictedROI * 100).toFixed(0)}%
+                </td>
+                <td>${rec}</td>
+                <td>
+                    ${c.riskScore > 60 
+                        ? '<button class="btn btn-pause">Pause</button>'
+                        : c.roi > 1.0 
+                        ? '<button class="btn btn-optimize">Optimize</button>'
+                        : '<button class="btn btn-secondary">Monitor</button>'
+                    }
+                </td>
+            </tr>
+        `;
+    }).join('');
+}
+
+// Filters
+document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentFilter = btn.dataset.tab;
+        renderTable();
+    });
+});
+
+document.querySelectorAll('.platform-filter').forEach(btn => {
+    btn.addEventListener('click', () => {
+        document.querySelectorAll('.platform-filter').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentPlatformFilter = btn.dataset.platform;
+        renderTable();
+    });
+});
+
+function initializeDashboard() {
+    renderDashboard();
+    setInterval(renderDashboard, 300000);
+}
+
+console.log('✅ Firebase initialized!');
+</script>
+
+</body>
+</html>
